@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Commerce Customer Analysis Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">◈</span>
+        <div>
+          <h1>ShopInsight</h1>
+          <p>Customer Analytics</p>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#overview" class="nav-link active" data-section="overview">Overview</a>
+        <a href="#upload" class="nav-link" data-section="upload">Upload report</a>
+        <a href="#charts" class="nav-link" data-section="charts">Charts</a>
+        <a href="#customers" class="nav-link" data-section="customers">Customers</a>
+        <button type="button" class="nav-link nav-link--btn" id="openSettingsBtn" aria-haspopup="dialog">
+          Settings
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <label for="yearFilter" class="filter-label">Year</label>
+        <select id="yearFilter" class="filter-select">
+          <option value="all">All years</option>
+        </select>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="header">
+        <div>
+          <h2>E-Commerce Customer Analysis</h2>
+          <p class="subtitle">Sales performance, customer behavior, and product insights</p>
+        </div>
+        <div class="header-actions">
+          <label for="quickUpload" class="btn-primary btn-upload">
+            Upload report
+            <input type="file" id="quickUpload" accept=".csv,.xlsx,.xls" hidden />
+          </label>
+          <button type="button" id="openSettingsHeaderBtn" class="btn-secondary" aria-label="Open settings">Settings</button>
+          <button type="button" id="refreshBtn" class="btn-secondary">Reload sample</button>
+        </div>
+      </header>
+
+      <section id="upload" class="upload-section">
+        <header class="chart-header">
+          <h3>Upload sales report</h3>
+          <p>Import your CSV or Excel file to refresh the dashboard</p>
+        </header>
+        <div class="upload-zone" id="uploadZone" tabindex="0" role="button" aria-label="Drop file or click to upload">
+          <div class="upload-zone-inner">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <p class="upload-title">Drag & drop your report here</p>
+            <p class="upload-hint">or click to browse · CSV, XLSX, XLS</p>
+            <input type="file" id="reportUpload" accept=".csv,.xlsx,.xls" hidden />
+            <button type="button" class="btn-primary" id="browseReportBtn">Choose file</button>
+          </div>
+        </div>
+        <div class="upload-status" id="uploadStatus" hidden>
+          <span class="upload-status-icon" id="uploadStatusIcon" aria-hidden="true">✓</span>
+          <div>
+            <p class="upload-status-title" id="uploadFileName">—</p>
+            <p class="upload-status-meta" id="uploadFileMeta">—</p>
+          </div>
+          <button type="button" class="btn-text" id="clearUploadBtn">Remove</button>
+        </div>
+        <details class="upload-help">
+          <summary>About your report format</summary>
+          <p>Upload any sales or customer report (CSV / Excel). Column names are detected automatically—common headers like Date, Customer, Product, Amount, Country, and Qty are mapped for you. Missing fields are created from your data when possible.</p>
+          <p><a href="data/sales_data.csv" download>Download sample CSV</a></p>
+        </details>
+      </section>
+
+      <section id="overview" class="kpi-grid" aria-label="Key metrics">
+        <article class="kpi-card">
+          <span class="kpi-label">Total revenue</span>
+          <span class="kpi-value" id="kpiRevenue">—</span>
+          <span class="kpi-meta" id="kpiRevenueMeta">—</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Total orders</span>
+          <span class="kpi-value" id="kpiOrders">—</span>
+          <span class="kpi-meta">Unique transactions</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Active customers</span>
+          <span class="kpi-value" id="kpiCustomers">—</span>
+          <span class="kpi-meta">With at least one order</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Avg. order value</span>
+          <span class="kpi-value" id="kpiAov">—</span>
+          <span class="kpi-meta">Revenue per order</span>
+        </article>
+      </section>
+
+      <section id="charts" class="charts-section">
+        <div class="chart-row">
+          <article class="chart-card chart-card--wide">
+            <header class="chart-header">
+              <h3>Monthly revenue</h3>
+              <p>Revenue trend over time</p>
+            </header>
+            <div class="chart-wrap">
+              <canvas id="monthlyRevenueChart" role="img" aria-label="Monthly revenue line chart"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <div class="chart-row chart-row--2">
+          <article class="chart-card">
+            <header class="chart-header">
+              <h3>Top products</h3>
+              <p>By total revenue</p>
+            </header>
+            <div class="chart-wrap">
+              <canvas id="topProductsChart" role="img" aria-label="Top selling products bar chart"></canvas>
+            </div>
+          </article>
+          <article class="chart-card">
+            <header class="chart-header">
+              <h3>Sales by country</h3>
+              <p>Geographic distribution</p>
+            </header>
+            <div class="chart-wrap">
+              <canvas id="countrySalesChart" role="img" aria-label="Country wise sales doughnut chart"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <div class="chart-row chart-row--2">
+          <article class="chart-card">
+            <header class="chart-header">
+              <h3>Category mix</h3>
+              <p>Electronics vs furniture</p>
+            </header>
+            <div class="chart-wrap">
+              <canvas id="categoryChart" role="img" aria-label="Sales by category pie chart"></canvas>
+            </div>
+          </article>
+          <article class="chart-card">
+            <header class="chart-header">
+              <h3>Customer spending</h3>
+              <p>Top spenders by lifetime value</p>
+            </header>
+            <div class="chart-wrap">
+              <canvas id="customerSpendingChart" role="img" aria-label="Customer spending horizontal bar chart"></canvas>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="customers" class="table-section">
+        <header class="chart-header">
+          <h3>Top customers</h3>
+          <p>Ranked by total spend</p>
+        </header>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Customer</th>
+                <th>Country</th>
+                <th>Orders</th>
+                <th>Total spend</th>
+                <th>Avg. order</th>
+              </tr>
+            </thead>
+            <tbody id="topCustomersBody">
+              <tr><td colspan="6" class="loading">Loading data…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p>Data source: <code id="dataSourceLabel">data/sales_data.csv</code> · Visualizations powered by Chart.js</p>
+      </footer>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="settingsModal" hidden role="dialog" aria-labelledby="settingsTitle" aria-modal="true">
+    <div class="modal">
+      <header class="modal-header">
+        <h2 id="settingsTitle">Settings</h2>
+        <button type="button" class="modal-close" id="closeSettingsBtn" aria-label="Close settings">×</button>
+      </header>
+      <div class="modal-body">
+        <div class="settings-group">
+          <label for="settingTitle">Dashboard title</label>
+          <input type="text" id="settingTitle" class="settings-input" placeholder="E-Commerce Customer Analysis" />
+        </div>
+        <div class="settings-group">
+          <label for="settingCurrency">Currency</label>
+          <select id="settingCurrency" class="settings-input">
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+        <div class="settings-group">
+          <label for="settingTheme">Theme</label>
+          <select id="settingTheme" class="settings-input">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </div>
+        <div class="settings-group">
+          <label for="settingTopN">Top items shown (products & customers)</label>
+          <input type="number" id="settingTopN" class="settings-input" min="3" max="20" value="8" />
+        </div>
+        <div class="settings-group settings-group--checkbox">
+          <label class="checkbox-label">
+            <input type="checkbox" id="settingAnimations" checked />
+            Chart animations
+          </label>
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn-text" id="resetSettingsBtn">Reset defaults</button>
+        <button type="button" class="btn-primary" id="saveSettingsBtn">Save settings</button>
+      </footer>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
